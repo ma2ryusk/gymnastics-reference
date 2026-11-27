@@ -232,6 +232,10 @@
           <span class="text-xl font-black text-orange-800">5・6年生</span>
           <span class="text-[11px] font-bold text-orange-700 rb-line" id="gradeHighNote"></span>
         </button>
+        <button type="button" data-grade="adult" class="grade-choice w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl border-2 border-slate-300 bg-slate-50 hover:bg-slate-100 active:scale-[0.98] transition text-left">
+          <span class="text-xl font-black text-slate-800">中学生以上</span>
+          <span class="text-[11px] font-bold text-slate-600">漢字表記</span>
+        </button>
         <p id="gradeModalFoot" class="text-[11px] text-slate-400 text-center pt-1 rb-text"></p>
       </div>
     </div>
@@ -559,7 +563,8 @@
     const GRADE_BANDS = {
       low:  { label: '1・2年生', plain: 1, ruby: 2 },
       mid:  { label: '3・4年生', plain: 3, ruby: 99 },
-      high: { label: '5・6年生', plain: 5, ruby: 99 }
+      high: { label: '5・6年生', plain: 5, ruby: 99 },
+      adult: { label: '中学生以上', plain: 99, ruby: 99 }
     };
     const STORAGE_KEY_GRADE = 'sabae_gym_grade_band_v1';
     let gradeBand = localStorage.getItem(STORAGE_KEY_GRADE);
