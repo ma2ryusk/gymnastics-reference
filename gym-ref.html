@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>器械運動 技ガイド｜鯖江高校体操部</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <!-- 技・動画データ（公開サーバー上のこのファイルを差し替えると更新されます） -->
+  <script src="skills-data.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: 'Noto Sans JP', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes modalSlideUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .modal-enter {
+      animation: modalSlideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* ふりがな */
+    ruby { ruby-position: over; }
+    ruby rt {
+      font-size: 0.5em;
+      font-weight: 500;
+      letter-spacing: 0;
+      opacity: 0.85;
+    }
+    .rb-text { line-height: 2.05; }
+    .rb-line { line-height: 1.9; padding-top: 0.1em; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ヘッダー -->
+  <header class="sticky top-0 z-30 bg-[#0f2342] text-white shadow-md">
+    <div class="max-w-3xl mx-auto px-3.5 py-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-[#ea580c] flex items-center justify-center shrink-0 font-black text-white text-xs shadow-inner">
+          GYM
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-black tracking-tight rb-line whitespace-nowrap overflow-hidden text-ellipsis" data-t="appTitle"></h1>
+          <p class="text-[11px] text-slate-300 rb-line whitespace-nowrap overflow-hidden text-ellipsis" data-t="appSubtitle"></p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- 学年切り替え -->
+        <button id="btnGrade" type="button"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-black border border-white/20 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+          <span id="gradeBtnLabel">1・2年生</span>
+        </button>
+
+        <!-- 編集モード切替（管理人のPCで開いたときだけ表示） -->
+        <button id="btnAdminToggle" type="button"
+          class="editor-only hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold transition border"
+          title="編集モードの切り替え（このPCだけ）">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+          </svg>
+          <span id="adminToggleLabel">編集</span>
+        </button>
+
+        <!-- 管理メニュー -->
+        <button id="btnAdminMenu" type="button"
+          class="hidden admin-only inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1b365d] hover:bg-[#25477a] text-slate-200 text-xs font-bold border border-slate-600/60 transition"
+          title="公開用ファイルの保存など">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <path d="M7 10l5 5 5-5"></path>
+            <path d="M12 15V3"></path>
+          </svg>
+          <span class="hidden sm:inline">管理</span>
+          <span id="dirtyDot" class="hidden w-2 h-2 rounded-full bg-amber-400"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 編集モード通知バー -->
+    <div id="adminBanner" class="hidden admin-only bg-[#ea580c] text-white text-[11px] font-bold px-3.5 py-1">
+      <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+        <span id="adminBannerText">編集モード（このPCだけ）：公開は「管理」→ skills-data.js を保存 → アップロード</span>
+        <button id="btnQuickLock" type="button" class="underline hover:opacity-80 shrink-0">生徒の表示を見る</button>
+      </div>
+    </div>
+
+    <!-- 種目カテゴリタブ -->
+    <nav class="bg-[#0a192f] border-t border-slate-800">
+      <div class="max-w-3xl mx-auto px-3 py-2 grid grid-cols-4 gap-1.5" id="categoryTabs">
+        <button type="button" data-cat="all"
+          class="cat-tab py-1.5 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1 transition">
+          <span class="rb-line" data-t="tabAll"></span>
+          <span class="count-badge text-[10px] px-1.5 rounded-full">0</span>
+        </button>
+        <button type="button" data-cat="mat"
+          class="cat-tab py-1.5 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1 transition">
+          <span class="rb-line" data-t="catMat"></span>
+          <span class="count-badge text-[10px] px-1.5 rounded-full">0</span>
+        </button>
+        <button type="button" data-cat="vault"
+          class="cat-tab py-1.5 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1 transition">
+          <span class="rb-line" data-t="catVault"></span>
+          <span class="count-badge text-[10px] px-1.5 rounded-full">0</span>
+        </button>
+        <button type="button" data-cat="bar"
+          class="cat-tab py-1.5 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1 transition">
+          <span class="rb-line" data-t="catBar"></span>
+          <span class="count-badge text-[10px] px-1.5 rounded-full">0</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-3.5 pt-3 pb-24">
+    <!-- データ読み込みエラー -->
+    <div id="dataError" class="hidden bg-rose-50 border border-rose-200 text-rose-700 rounded-xl p-3 mb-3 text-xs font-bold">
+      技のデータ（skills-data.js）を読み込めませんでした。gym-ref.html と同じ場所に skills-data.js があるか確認してください。
+    </div>
+
+    <!-- 検索＆難易度フィルター -->
+    <div class="bg-white rounded-xl p-2.5 shadow-sm border border-slate-200 mb-3 space-y-2">
+      <div class="relative">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="M21 21l-4.35-4.35"></path>
+        </svg>
+        <input id="searchInput" type="search" data-t-ph="searchPh"
+          class="w-full pl-9 pr-8 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-[#0f2342] focus:bg-white transition" />
+        <button id="btnClearSearch" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M18 6L6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar pt-0.5">
+        <div class="flex items-center gap-1 shrink-0" id="levelFilters">
+          <button type="button" data-level="all" class="lvl-btn px-2.5 py-1 rounded-md text-[11px] font-bold transition"><span class="rb-line" data-t="lvAll"></span></button>
+          <button type="button" data-level="1" class="lvl-btn px-2.5 py-1 rounded-md text-[11px] font-bold transition">★ <span class="rb-line" data-t="lv1"></span></button>
+          <button type="button" data-level="2" class="lvl-btn px-2.5 py-1 rounded-md text-[11px] font-bold transition">★★ <span class="rb-line" data-t="lv2"></span></button>
+          <button type="button" data-level="3" class="lvl-btn px-2.5 py-1 rounded-md text-[11px] font-bold transition">★★★ <span class="rb-line" data-t="lv3"></span></button>
+          <button type="button" data-level="4" class="lvl-btn px-2.5 py-1 rounded-md text-[11px] font-bold transition">★★★★ <span class="rb-line" data-t="lv4"></span></button>
+        </div>
+
+        <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-600 shrink-0 cursor-pointer select-none pl-2">
+          <input id="filterHasVideo" type="checkbox" class="rounded accent-[#ea580c] w-3.5 h-3.5" />
+          <span class="rb-line" data-t="hasVideoOnly"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- 件数＆進捗サマリー -->
+    <div class="flex items-center justify-between px-1 mb-2 text-xs text-slate-600">
+      <div id="resultSummary" class="font-bold rb-line"></div>
+      <div id="masteredSummary" class="text-[11px] font-medium text-slate-500 rb-line"></div>
+    </div>
+
+    <!-- 技一覧リスト -->
+    <div id="skillList" class="bg-white rounded-xl shadow-sm border border-slate-200 divide-y divide-slate-100 overflow-hidden">
+      <!-- JSで描画 -->
+    </div>
+
+    <!-- 検索0件時の表示 -->
+    <div id="emptyState" class="hidden bg-white rounded-xl p-8 text-center border border-slate-200 shadow-sm">
+      <p class="text-sm font-bold text-slate-700 mb-1 rb-line" data-t="emptyTitle"></p>
+      <p class="text-xs text-slate-500 mb-4 rb-line" data-t="emptyBody"></p>
+      <button id="btnResetFilters" type="button" class="px-4 py-2 rounded-lg bg-[#0f2342] text-white text-xs font-bold">
+        <span class="rb-line" data-t="resetFilters"></span>
+      </button>
+    </div>
+
+    <!-- フッター（クレジット表記） -->
+    <footer class="mt-8 mb-2 text-center">
+      <p class="text-[11px] text-slate-400 tracking-wide rb-line" data-t="footer"></p>
+    </footer>
+  </main>
+
+  <!-- 編集モード：右下フローティング「＋ 技を追加」ボタン -->
+  <button id="btnOpenAddModal" type="button"
+    class="hidden admin-only fixed bottom-5 right-4 z-30 inline-flex items-center gap-1.5 px-4 py-3 rounded-full bg-[#ea580c] hover:bg-[#c2410c] active:scale-95 text-white text-sm font-black shadow-lg shadow-orange-600/30 transition">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path d="M12 5v14M5 12h14"></path>
+    </svg>
+    <span>技を追加</span>
+  </button>
+
+  <!-- =========================================================
+       0. 学年えらび（はじめて開いたとき／学年ボタン）
+  ========================================================== -->
+  <div id="gradeModal" class="hidden fixed inset-0 z-[60] bg-[#0f2342]/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-enter bg-white w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden">
+      <div class="px-5 pt-5 pb-3 text-center">
+        <div class="w-12 h-12 mx-auto mb-2 rounded-xl bg-[#ea580c] flex items-center justify-center text-white font-black text-sm">GYM</div>
+        <h2 class="text-lg font-black text-[#0f2342]">なん年生かな？</h2>
+        <p id="gradeModalLead" class="text-xs text-slate-500 mt-1 rb-text"></p>
+      </div>
+      <div class="px-4 pb-4 space-y-2">
+        <button type="button" data-grade="low" class="grade-choice w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl border-2 border-sky-200 bg-sky-50 hover:bg-sky-100 active:scale-[0.98] transition text-left">
+          <span class="text-xl font-black text-sky-800">1・2年生</span>
+          <span class="text-[11px] font-bold text-sky-700">ひらがな おおめ</span>
+        </button>
+        <button type="button" data-grade="mid" class="grade-choice w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl border-2 border-emerald-200 bg-emerald-50 hover:bg-emerald-100 active:scale-[0.98] transition text-left">
+          <span class="text-xl font-black text-emerald-800">3・4年生</span>
+          <span class="text-[11px] font-bold text-emerald-700 rb-line" id="gradeMidNote"></span>
+        </button>
+        <button type="button" data-grade="high" class="grade-choice w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl border-2 border-orange-200 bg-orange-50 hover:bg-orange-100 active:scale-[0.98] transition text-left">
+          <span class="text-xl font-black text-orange-800">5・6年生</span>
+          <span class="text-[11px] font-bold text-orange-700 rb-line" id="gradeHighNote"></span>
+        </button>
+        <p id="gradeModalFoot" class="text-[11px] text-slate-400 text-center pt-1 rb-text"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       1. 技詳細・動画視聴モーダル（ボトムシート風）
+  ========================================================== -->
+  <div id="detailModal" class="hidden fixed inset-0 z-40 bg-slate-900/65 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-enter bg-white w-full max-w-2xl max-h-[92vh] sm:max-h-[88vh] rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+      <!-- モーダルヘッダー -->
+      <div class="px-4 py-2.5 bg-[#0f2342] text-white flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="detailCatBadge" class="px-2 py-0.5 rounded text-[11px] font-black shrink-0 rb-line">マット</span>
+          <h2 id="detailTitle" class="text-base sm:text-lg font-black rb-line min-w-0">技名</h2>
+          <span id="detailLevelBadge" class="text-[11px] text-amber-300 font-bold shrink-0">★</span>
+        </div>
+        <button id="btnCloseDetail" type="button" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-200 shrink-0" aria-label="とじる">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path d="M18 6L6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- スクロール領域 -->
+      <div class="overflow-y-auto flex-1 p-4 space-y-4">
+        <!-- 動画プレイヤー領域 -->
+        <div class="space-y-2">
+          <div id="videoStage" class="w-full aspect-video bg-slate-900 rounded-xl overflow-hidden relative flex items-center justify-center border border-slate-200">
+            <!-- JSでiframe / video / 未登録メッセージを描画 -->
+          </div>
+
+          <!-- スロー再生バー（MP4/WebM直リンク時のみ表示） -->
+          <div id="directVideoControls" class="hidden bg-slate-100 rounded-lg px-3 py-1.5 flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-600 rb-line" data-t="speed"></span>
+            <div class="flex items-center gap-1">
+              <button type="button" data-rate="0.25" class="rate-btn px-2 py-0.5 rounded bg-white border border-slate-300 font-bold">0.25x</button>
+              <button type="button" data-rate="0.5" class="rate-btn px-2 py-0.5 rounded bg-white border border-slate-300 font-bold">0.5x</button>
+              <button type="button" data-rate="0.75" class="rate-btn px-2 py-0.5 rounded bg-white border border-slate-300 font-bold">0.75x</button>
+              <button type="button" data-rate="1" class="rate-btn px-2 py-0.5 rounded bg-[#0f2342] text-white font-bold">1.0x</button>
+            </div>
+          </div>
+
+          <!-- 登録済み動画の切り替えチップ -->
+          <div id="videoTabsRow" class="flex flex-wrap items-center gap-1.5">
+            <!-- JSで描画 -->
+          </div>
+
+          <!-- 編集モード：動画URL追加フォーム -->
+          <div id="adminVideoAddBox" class="hidden admin-only bg-orange-50/70 border border-orange-200 rounded-xl p-2.5 space-y-2">
+            <div class="text-[11px] font-black text-[#ea580c] flex items-center gap-1">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path d="M12 5v14M5 12h14"></path>
+              </svg>
+              <span>動画URLを追加（編集モード・YouTube / MP4）</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-1.5">
+              <input id="newVideoLabel" type="text" placeholder="ラベル（例：お手本・スロー）"
+                class="sm:col-span-4 px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-[#ea580c]" />
+              <input id="newVideoUrl" type="url" placeholder="https://youtu.be/... または https://...mp4"
+                class="sm:col-span-6 px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-[#ea580c]" />
+              <button id="btnAddVideoUrl" type="button"
+                class="sm:col-span-2 py-1.5 px-3 rounded-lg bg-[#ea580c] hover:bg-[#c2410c] text-white text-xs font-black transition">
+                登録
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 技の説明セクション -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2 pb-1 border-b border-slate-200">
+            <span id="detailAlias" class="text-xs text-slate-500 font-medium rb-line">別名・英語表記</span>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 cursor-pointer text-xs font-bold text-slate-700 select-none shrink-0">
+              <input id="detailMasteredCheck" type="checkbox" class="rounded accent-emerald-600 w-3.5 h-3.5" />
+              <span class="rb-line" data-t="masteredCheck"></span>
+            </label>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80">
+            <h3 class="text-xs font-black text-[#0f2342] mb-1 flex items-center gap-1.5">
+              <span class="w-1.5 h-3.5 rounded-full bg-[#0f2342] inline-block"></span>
+              <span class="rb-line" data-t="secSummary"></span>
+            </h3>
+            <p id="detailSummary" class="text-xs sm:text-sm text-slate-700 rb-text whitespace-pre-line"></p>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80">
+            <h3 class="text-xs font-black text-[#ea580c] mb-1 flex items-center gap-1.5">
+              <span class="w-1.5 h-3.5 rounded-full bg-[#ea580c] inline-block"></span>
+              <span class="rb-line" data-t="secPoints"></span>
+            </h3>
+            <p id="detailPoints" class="text-xs sm:text-sm text-slate-700 rb-text whitespace-pre-line"></p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80">
+              <h3 class="text-xs font-black text-slate-800 mb-1 rb-line" data-t="secDrills"></h3>
+              <p id="detailDrills" class="text-xs text-slate-700 rb-text whitespace-pre-line"></p>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80">
+              <h3 class="text-xs font-black text-slate-800 mb-1 rb-line" data-t="secMistakes"></h3>
+              <p id="detailMistakes" class="text-xs text-slate-700 rb-text whitespace-pre-line"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 編集モード：技の編集・削除 -->
+      <div id="detailAdminFooter" class="hidden admin-only px-4 py-2.5 bg-slate-100 border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
+        <button id="btnDeleteSkill" type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold text-rose-600 hover:bg-rose-50 border border-rose-200 transition">
+          この技を削除
+        </button>
+        <button id="btnEditSkill" type="button"
+          class="px-4 py-1.5 rounded-lg text-xs font-black bg-[#0f2342] hover:bg-[#1b365d] text-white transition">
+          技の内容を編集
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       2. 編集モード：技の新規追加・編集モーダル
+  ========================================================== -->
+  <div id="formModal" class="hidden editor-only fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-enter bg-white w-full max-w-xl max-h-[92vh] rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-4 py-3 bg-[#0f2342] text-white flex items-center justify-between shrink-0">
+        <h2 id="formModalTitle" class="text-sm sm:text-base font-black">新しい技を追加</h2>
+        <button id="btnCloseForm" type="button" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-200">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path d="M18 6L6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <form id="skillForm" class="overflow-y-auto flex-1 p-4 space-y-3 text-xs">
+        <input type="hidden" id="formSkillId" />
+
+        <div class="bg-sky-50 border border-sky-200 rounded-xl p-2.5 text-[11px] text-sky-900 leading-relaxed">
+          <b>ふりがなの書き方：</b>漢字のすぐ後ろに <code class="bg-white px-1 rounded">{よみ}</code> を付けます。<br>
+          例）<code class="bg-white px-1 rounded">前転{ぜんてん}</code>
+          <code class="bg-white px-1 rounded">回{まわ}る</code>
+          <code class="bg-white px-1 rounded">とび箱{ばこ}</code>（送りがなは { } の外）<br>
+          → 1・2年生はひらがな、それ以上は習っていない漢字にふりがなが付きます。
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">種目カテゴリ <span class="text-rose-500">*</span></label>
+            <select id="formCategory" required class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-lg font-bold">
+              <option value="mat">マット</option>
+              <option value="vault">とび箱</option>
+              <option value="bar">鉄棒</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">難易度</label>
+            <select id="formLevel" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-lg font-bold">
+              <option value="1">★ やさしい（基礎）</option>
+              <option value="2">★★ ふつう（標準）</option>
+              <option value="3">★★★ 難しい（発展）</option>
+              <option value="4">★★★★ スーパー</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">技名 <span class="text-rose-500">*</span></label>
+            <input id="formName" type="text" required placeholder="例：伸膝後転{しんしつこうてん}"
+              class="furi-check w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">別名・英語表記</label>
+            <input id="formAlias" type="text" placeholder="例：Pike Backward Roll"
+              class="furi-check w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-lg" />
+          </div>
+        </div>
+
+        <!-- 動画URLリスト（複数登録可） -->
+        <div class="bg-orange-50/60 border border-orange-200 rounded-xl p-2.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="font-black text-[#ea580c]">参考動画URL（YouTube / MP4直リンク）</label>
+            <button id="btnAddFormVideoRow" type="button" class="text-[11px] font-bold text-[#0f2342] underline">
+              ＋ URL行を追加
+            </button>
+          </div>
+          <div id="formVideoRows" class="space-y-1.5">
+            <!-- JSでURL入力行を描画 -->
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">どんな技？（概要・ねらい） <span class="text-rose-500">*</span></label>
+          <textarea id="formSummary" rows="2" required placeholder="技の全体像やねらいを簡潔に記入"
+            class="furi-check w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-lg"></textarea>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">うまくできるコツ（技術的ポイント）</label>
+          <textarea id="formPoints" rows="3" placeholder="着手位置、重心移動、体幹の締め方などの重要ポイント"
+            class="furi-check w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-lg"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">練習のしかた（ドリル）</label>
+            <textarea id="formDrills" rows="2" placeholder="ゆりかご、壁倒立、スロープ利用など"
+              class="furi-check w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-lg"></textarea>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">よくある失敗と直し方</label>
+            <textarea id="formMistakes" rows="2" placeholder="顎が上がる、腰が落ちる等への対処"
+              class="furi-check w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-lg"></textarea>
+          </div>
+        </div>
+
+        <!-- ふりがなチェック -->
+        <div id="furiWarn" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-[11px] text-amber-900 leading-relaxed"></div>
+
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button id="btnCancelForm" type="button" class="px-4 py-2 rounded-lg bg-slate-100 text-slate-700 font-bold">
+            キャンセル
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-[#ea580c] hover:bg-[#c2410c] text-white font-black shadow">
+            保存する
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       3. 管理メニュー（公開用ファイル保存など）
+  ========================================================== -->
+  <div id="adminToolsModal" class="hidden editor-only fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="modal-enter bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 bg-[#0f2342] text-white flex items-center justify-between">
+        <h3 class="text-sm font-black">管理メニュー</h3>
+        <button id="btnCloseAdminTools" type="button" class="text-slate-300 hover:text-white p-1">✕</button>
+      </div>
+      <div class="p-4 space-y-4 text-xs">
+        <div id="publishStatus" class="rounded-lg px-3 py-2 font-bold"></div>
+
+        <div class="space-y-2">
+          <div class="font-black text-slate-800">1. 公開用ファイルを保存</div>
+          <p class="text-slate-500 leading-relaxed">
+            いまの技・動画を <b>skills-data.js</b> として保存します。
+            保存したファイルを公開サーバー（GitHub など）にアップロードすると、生徒が見るサイトに反映されます。
+            アップロードできるのは、そのサーバーのアカウントにログインできる人（管理人）だけです。
+          </p>
+          <button id="btnPublishFile" type="button" class="w-full py-2.5 px-3 rounded-lg bg-[#ea580c] hover:bg-[#c2410c] text-white font-black">
+            skills-data.js を保存
+          </button>
+        </div>
+
+        <div class="border-t border-slate-200 pt-3 space-y-2">
+          <div class="font-black text-slate-800">2. バックアップ・読み込み</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnExportJson" type="button" class="py-2 px-3 rounded-lg bg-[#0f2342] text-white font-bold">
+              JSON書き出し
+            </button>
+            <label class="py-2 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-center cursor-pointer border border-slate-300">
+              読み込み（.json / .js）
+              <input id="inputImportJson" type="file" accept=".json,.js,application/json,text/javascript" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div class="border-t border-slate-200 pt-3 flex items-center justify-between">
+          <button id="btnResetDefaultData" type="button" class="text-rose-600 font-bold underline">
+            下書きを捨てて公開版に戻す
+          </button>
+          <button id="btnLockFromMenu" type="button" class="px-3 py-1.5 rounded-lg bg-slate-200 text-slate-800 font-bold">
+            生徒の表示を見る
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 学年別漢字配当表（小学校学習指導要領・2020年度〜）
+    // =========================================================
+    const KANJI_BY_GRADE = {
+      1: '一右雨円王音下火花貝学気九休玉金空月犬見五口校左三山子四糸字耳七車手十出女小上森人水正生青夕石赤千川先早草足村大男竹中虫町天田土二日入年白八百文木本名目立力林六',
+      2: '引羽雲園遠何科夏家歌画回会海絵外角楽活間丸岩顔汽記帰弓牛魚京強教近兄形計元言原戸古午後語工公広交光考行高黄合谷国黒今才細作算止市矢姉思紙寺自時室社弱首秋週春書少場色食心新親図数西声星晴切雪船線前組走多太体台地池知茶昼長鳥朝直通弟店点電刀冬当東答頭同道読内南肉馬売買麦半番父風分聞米歩母方北毎妹万明鳴毛門夜野友用曜来里理話',
+      3: '悪安暗医委意育員院飲運泳駅央横屋温化荷界開階寒感漢館岸起期客究急級宮球去橋業曲局銀区苦具君係軽血決研県庫湖向幸港号根祭皿仕死使始指歯詩次事持式実写者主守取酒受州拾終習集住重宿所暑助昭消商章勝乗植申身神真深進世整昔全相送想息速族他打対待代第題炭短談着注柱丁帳調追定庭笛鉄転都度投豆島湯登等動童農波配倍箱畑発反坂板皮悲美鼻筆氷表秒病品負部服福物平返勉放味命面問役薬由油有遊予羊洋葉陽様落流旅両緑礼列練路和',
+      4: '愛案以衣位茨印英栄媛塩岡億加果貨課芽賀改械害街各覚潟完官管関観願岐希季旗器機議求泣給挙漁共協鏡競極熊訓軍郡群径景芸欠結建健験固功好香候康佐差菜最埼材崎昨札刷察参産散残氏司試児治滋辞鹿失借種周祝順初松笑唱焼照城縄臣信井成省清静席積折節説浅戦選然争倉巣束側続卒孫帯隊達単置仲沖兆低底的典伝徒努灯働特徳栃奈梨熱念敗梅博阪飯飛必票標不夫付府阜富副兵別辺変便包法望牧末満未民無約勇要養浴利陸良料量輪類令冷例連老労録',
+      5: '圧囲移因永営衛易益液演応往桜可仮価河過快解格確額刊幹慣眼紀基寄規喜技義逆久旧救居許境均禁句型経潔件険検限現減故個護効厚耕航鉱構興講告混査再災妻採際在財罪殺雑酸賛士支史志枝師資飼示似識質舎謝授修述術準序招証象賞条状常情織職制性政勢精製税責績接設絶祖素総造像増則測属率損貸態団断築貯張停提程適統銅導得毒独任燃能破犯判版比肥非費備評貧布婦武復複仏粉編弁保墓報豊防貿暴脈務夢迷綿輸余容略留領歴',
+      6: '胃異遺域宇映延沿恩我灰拡革閣割株干巻看簡危机揮貴疑吸供胸郷勤筋系敬警劇激穴券絹権憲源厳己呼誤后孝皇紅降鋼刻穀骨困砂座済裁策冊蚕至私姿視詞誌磁射捨尺若樹収宗就衆従縦縮熟純処署諸除承将傷障蒸針仁垂推寸盛聖誠舌宣専泉洗染銭善奏窓創装層操蔵臓存尊退宅担探誕段暖値宙忠著庁頂腸潮賃痛敵展討党糖届難乳認納脳派拝背肺俳班晩否批秘俵腹奮並陛閉片補暮宝訪亡忘棒枚幕密盟模訳郵優預幼欲翌乱卵覧裏律臨朗論'
+    };
+    const KANJI_GRADE = new Map();
+    Object.entries(KANJI_BY_GRADE).forEach(([g, chars]) => {
+      for (const ch of chars) if (!KANJI_GRADE.has(ch)) KANJI_GRADE.set(ch, Number(g));
+    });
+    const IS_KANJI = /[㐀-鿿豈-﫿]/;
+    function kanjiGrade(ch) { return KANJI_GRADE.get(ch) || 7; } // 7 = 小学校で習わない漢字
+    function wordGrade(word) {
+      let g = 0;
+      for (const ch of word) if (IS_KANJI.test(ch)) g = Math.max(g, kanjiGrade(ch));
+      return g;
+    }
+
+    // 学年ごとの表記ルール
+    //   plain 以下の学年の漢字だけの言葉 → 漢字のまま
+    //   ruby  以下 → 漢字＋ふりがな
+    //   それより上 → ひらがな
+    const GRADE_BANDS = {
+      low:  { label: '1・2年生', plain: 1, ruby: 2 },
+      mid:  { label: '3・4年生', plain: 3, ruby: 99 },
+      high: { label: '5・6年生', plain: 5, ruby: 99 }
+    };
+    const STORAGE_KEY_GRADE = 'sabae_gym_grade_band_v1';
+    let gradeBand = localStorage.getItem(STORAGE_KEY_GRADE);
+    if (!GRADE_BANDS[gradeBand]) gradeBand = null;
+
+    // 記法：漢字のすぐ後ろに {よみ}  例）前転{ぜんてん} 回{まわ}る
+    const ANNOT_RE = /([㐀-鿿豈-﫿々〆ヶ]+)\{([^{}\n]+)\}/g;
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // 学年に合わせて表記を変換（asHtml=false のときはルビを使えないので、ふりがな対象はひらがなにする）
+    function convert(src, asHtml, bandKey) {
+      const band = GRADE_BANDS[bandKey || gradeBand || 'low'];
+      const text = String(src ?? '');
+      let out = '';
+      let last = 0;
+      ANNOT_RE.lastIndex = 0;
+      let m;
+      while ((m = ANNOT_RE.exec(text)) !== null) {
+        const before = text.slice(last, m.index);
+        out += asHtml ? escapeHtml(before) : before;
+        const base = m[1];
+        const yomi = m[2];
+        const g = wordGrade(base);
+        if (g <= band.plain) {
+          out += asHtml ? escapeHtml(base) : base;
+        } else if (g <= band.ruby && asHtml) {
+          out += `<ruby>${escapeHtml(base)}<rt>${escapeHtml(yomi)}</rt></ruby>`;
+        } else {
+          out += asHtml ? escapeHtml(yomi) : yomi;
+        }
+        last = m.index + m[0].length;
+      }
+      const rest = text.slice(last);
+      out += asHtml ? escapeHtml(rest) : rest;
+      return out;
+    }
+    const R = (src, band) => convert(src, true, band);   // HTML用
+    const RT = (src, band) => convert(src, false, band); // 文字だけ（placeholder・確認ダイアログ用）
+    const plainKanji = src => String(src ?? '').replace(ANNOT_RE, '$1');
+    const plainYomi = src => String(src ?? '').replace(ANNOT_RE, '$2');
+
+    // ふりがなが付いていない（2年生以上の）漢字を探す
+    function findMissingReadings(text) {
+      const stripped = String(text ?? '').replace(ANNOT_RE, '');
+      const found = new Set();
+      for (const ch of stripped) if (IS_KANJI.test(ch) && kanjiGrade(ch) > 1) found.add(ch);
+      return [...found];
+    }
+
+    // =========================================================
+    // 画面の文言（{よみ} 記法で1つだけ書けば、学年ごとに自動変換）
+    // =========================================================
+    const T = {
+      pageTitle: '器械運動{きかいうんどう} 技{わざ}ガイド｜鯖江{さばえ}高校{こうこう}体操部{たいそうぶ}',
+      appTitle: '器械運動{きかいうんどう} 技{わざ}・動画{どうが}ガイド',
+      appSubtitle: '技{わざ}をタップすると、説明{せつめい}と動画{どうが}が見{み}られるよ',
+      tabAll: 'すべて',
+      catMat: 'マット',
+      catVault: 'とび箱{ばこ}',
+      catBar: '鉄棒{てつぼう}',
+      catOther: 'その他{た}',
+      searchPh: '技{わざ}の名前{なまえ}でさがす（例{れい}：前転{ぜんてん}、さかあがり）',
+      lvAll: '全部{ぜんぶ}',
+      lv1: 'やさしい',
+      lv2: 'ふつう',
+      lv3: '難{むずか}しい',
+      lv4: 'スーパー',
+      hasVideoOnly: '動画{どうが}があるものだけ',
+      resultCount: '見{み}つかった技{わざ}：%n%',
+      masteredCount: 'できた技{わざ}：%a% / %b%',
+      emptyTitle: '技{わざ}が見{み}つかりませんでした',
+      emptyBody: 'ことばや、種目{しゅもく}・難{むずか}しさを変{か}えてみてね',
+      resetFilters: '元{もと}に戻{もど}す',
+      footer: '鯖江{さばえ}高校{こうこう}体操部{たいそうぶ}作成{さくせい}',
+      speed: '再生{さいせい}スピード：',
+      noVideoTitle: '動画{どうが}はまだありません',
+      noVideoBody: '動画{どうが}は準備中{じゅんびちゅう}です',
+      externalNote: 'ほかのサイトで見{み}る動画{どうが}です',
+      openExternal: '別{べつ}のページで動画{どうが}を開{ひら}く',
+      invalidVideo: '動画{どうが}のURLがまちがっています',
+      masteredCheck: 'できた！',
+      secSummary: 'どんな技{わざ}？',
+      secPoints: 'うまくできるコツ',
+      secDrills: '練習{れんしゅう}のしかた',
+      secMistakes: 'よくある失敗{しっぱい}と直{なお}し方{かた}',
+      emptyField: '（まだ書{か}いてありません）',
+      videoN: '動画{どうが} %n%',
+      videoCount: '%n%本',
+      noVideo: '動画{どうが}なし',
+      superLabel: 'スーパー',
+      categorySuffix: '運動{うんどう}',
+      gradeLead: '選{えら}んだ学年に合{あ}わせて、漢字{かんじ}の見{み}せ方{かた}が変{か}わるよ。',
+      gradeMidNote: 'ふりがな つき',
+      gradeHighNote: 'ふりがな すこし',
+      gradeFoot: 'あとから右上のボタンで変{か}えられます'
+    };
+    function t(key, vars) {
+      let s = T[key] ?? key;
+      if (vars) Object.entries(vars).forEach(([k, v]) => { s = s.split(`%${k}%`).join(String(v)); });
+      return s;
+    }
+
+    function applyTexts() {
+      document.querySelectorAll('[data-t]').forEach(el => { el.innerHTML = R(t(el.dataset.t)); });
+      document.querySelectorAll('[data-t-ph]').forEach(el => { el.placeholder = RT(t(el.dataset.tPh)); });
+      document.title = RT(T.pageTitle);
+      document.getElementById('gradeBtnLabel').textContent = gradeBand ? GRADE_BANDS[gradeBand].label : '学年';
+      document.getElementById('btnGrade').title = RT('学年を変{か}える');
+      document.documentElement.dataset.grade = gradeBand || 'low';
+    }
+
+    function openGradeModal() {
+      // 学年えらび画面は、いちばん読みやすい1・2年生向けで表示
+      document.getElementById('gradeModalLead').innerHTML = R(T.gradeLead, 'low');
+      document.getElementById('gradeMidNote').innerHTML = R(T.gradeMidNote, 'low');
+      document.getElementById('gradeHighNote').innerHTML = R(T.gradeHighNote, 'low');
+      document.getElementById('gradeModalFoot').innerHTML = R(T.gradeFoot, 'low');
+      document.querySelectorAll('.grade-choice').forEach(btn => {
+        btn.classList.toggle('ring-4', btn.dataset.grade === gradeBand);
+        btn.classList.toggle('ring-[#0f2342]/30', btn.dataset.grade === gradeBand);
+      });
+      document.getElementById('gradeModal').classList.remove('hidden');
+    }
+
+    function setGradeBand(band) {
+      gradeBand = band;
+      localStorage.setItem(STORAGE_KEY_GRADE, band);
+      document.getElementById('gradeModal').classList.add('hidden');
+      applyTexts();
+      renderAll();
+      if (activeSkillId) openSkillDetail(activeSkillId, activeVideoIndex);
+    }
+
+    // =========================================================
+    // 管理人だけが編集できるしくみ
+    // ---------------------------------------------------------
+    // ・公開サイト（https://〜）では編集機能そのものを読み込まない。
+    //   生徒は skills-data.js を「見る」だけで、変えることはできない。
+    // ・編集できるのは、このHTMLを管理人のPCで直接開いたとき
+    //   （file:// や localhost）だけ。変更は下書きとしてそのPCに保存される。
+    // ・公開データを変えるには、保存した skills-data.js を公開サーバーへ
+    //   アップロードする必要がある。アップロードできるのはサーバー
+    //   （GitHub など）のアカウントにログインできる管理人だけ。
+    // =========================================================
+    const IS_EDITOR_HOST =
+      location.protocol === 'file:' ||
+      /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+
+    const PUBLISHED_OK = Array.isArray(window.GYM_SKILLS);
+    const PUBLISHED = PUBLISHED_OK ? window.GYM_SKILLS : [];
+    let publishedJson = JSON.stringify(PUBLISHED);
+
+    const STORAGE_KEY_DRAFT = 'sabae_gym_draft_v4';
+    const STORAGE_KEY_OLD_SKILLS = 'sabae_gym_skills_v3';
+    const STORAGE_KEY_MASTERED = 'sabae_gym_mastered_v3';
+    const SESSION_KEY_EDIT = 'sabae_gym_edit_mode_v4';
+
+    const clone = obj => JSON.parse(JSON.stringify(obj));
+
+    let skills = IS_EDITOR_HOST ? loadDraft() : clone(PUBLISHED);
+    let masteredIds = loadMastered();
+    let isAdmin = IS_EDITOR_HOST && sessionStorage.getItem(SESSION_KEY_EDIT) !== '0';
+
+    let currentCategory = 'all';
+    let currentLevel = 'all';
+    let searchQuery = '';
+    let onlyHasVideo = false;
+
+    let activeSkillId = null;
+    let activeVideoIndex = 0;
+
+    function loadDraft() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_DRAFT);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+
+      // 旧バージョン（PIN方式）で登録した動画・技を引き継ぐ
+      const base = clone(PUBLISHED);
+      try {
+        const old = JSON.parse(localStorage.getItem(STORAGE_KEY_OLD_SKILLS) || 'null');
+        if (Array.isArray(old)) {
+          let changed = false;
+          old.forEach(o => {
+            if (!o || !o.id) return;
+            const target = base.find(b => b.id === o.id);
+            if (target) {
+              if (Array.isArray(o.videos) && o.videos.length > 0 && (!target.videos || target.videos.length === 0)) {
+                target.videos = o.videos;
+                changed = true;
+              }
+            } else {
+              base.push(o);
+              changed = true;
+            }
+          });
+          if (changed) localStorage.setItem(STORAGE_KEY_DRAFT, JSON.stringify(base));
+        }
+      } catch (e) {}
+      return base;
+    }
+
+    function saveSkills() {
+      if (!IS_EDITOR_HOST) return; // 公開サイトでは保存しない
+      localStorage.setItem(STORAGE_KEY_DRAFT, JSON.stringify(skills));
+      updatePublishStatus();
+    }
+
+    function isDirty() {
+      return IS_EDITOR_HOST && JSON.stringify(skills) !== publishedJson;
+    }
+
+    function updatePublishStatus() {
+      if (!IS_EDITOR_HOST) return;
+      const dirty = isDirty();
+      const dot = document.getElementById('dirtyDot');
+      if (dot) dot.classList.toggle('hidden', !dirty);
+      const status = document.getElementById('publishStatus');
+      if (status) {
+        status.textContent = dirty
+          ? '未公開の変更があります。skills-data.js を保存して、公開サーバーにアップロードしてください。'
+          : '公開版（skills-data.js）と同じ内容です。';
+        status.className = 'rounded-lg px-3 py-2 font-bold ' + (dirty
+          ? 'bg-amber-50 text-amber-800 border border-amber-200'
+          : 'bg-emerald-50 text-emerald-800 border border-emerald-200');
+      }
+    }
+
+    function loadMastered() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_MASTERED);
+        if (raw) return new Set(JSON.parse(raw));
+      } catch (e) {}
+      return new Set();
+    }
+
+    function saveMastered() {
+      localStorage.setItem(STORAGE_KEY_MASTERED, JSON.stringify([...masteredIds]));
+    }
+
+    function buildDataFile() {
+      return [
+        '// =========================================================',
+        '// 器械運動 技データ（公開用）',
+        '// このファイルを公開サーバーへアップロードすると、サイトの技・動画が更新されます。',
+        '// 書き方：漢字のすぐ後ろに {よみ} を付けると、選んだ学年に合わせて',
+        '//         「漢字のまま」「ふりがな付き」「ひらがな」に自動で切り替わります。',
+        '//         例）前転{ぜんてん}  回{まわ}る  とび箱{ばこ}',
+        `// 保存日時：${new Date().toLocaleString('ja-JP')}`,
+        '// =========================================================',
+        'window.GYM_SKILLS = ' + JSON.stringify(skills, null, 2) + ';',
+        ''
+      ].join('\n');
+    }
+
+    // =========================================================
+    // ユーティリティ：動画URL解析（YouTube / MP4・WebM直リンク）
+    // =========================================================
+    function parseVideoSource(url) {
+      if (!url || typeof url !== 'string') return { type: 'invalid' };
+      const trimmed = url.trim();
+
+      const ytRegex = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+      const ytMatch = trimmed.match(ytRegex);
+      if (ytMatch && ytMatch[1]) {
+        return {
+          type: 'youtube',
+          videoId: ytMatch[1],
+          embedUrl: `https://www.youtube-nocookie.com/embed/${ytMatch[1]}?rel=0&playsinline=1`
+        };
+      }
+      if (/^https?:\/\/.+\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(trimmed)) {
+        return { type: 'direct', src: trimmed };
+      }
+      if (/^https?:\/\//i.test(trimmed)) {
+        return { type: 'external', src: trimmed };
+      }
+      return { type: 'invalid' };
+    }
+
+    function getCategoryMeta(cat) {
+      switch (cat) {
+        case 'mat':
+          return { label: T.catMat, badgeClass: 'bg-blue-100 text-blue-800 border-blue-200' };
+        case 'vault':
+          return { label: T.catVault, badgeClass: 'bg-amber-100 text-amber-800 border-amber-200' };
+        case 'bar':
+          return { label: T.catBar, badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200' };
+        default:
+          return { label: T.catOther, badgeClass: 'bg-slate-100 text-slate-800 border-slate-200' };
+      }
+    }
+
+    function getLevelStars(level) {
+      const n = Math.min(4, Math.max(1, Number(level) || 1));
+      return '★'.repeat(n);
+    }
+
+    // =========================================================
+    // 編集モードUI反映
+    // =========================================================
+    function applyAdminUI() {
+      document.querySelectorAll('.admin-only').forEach(el => {
+        el.classList.toggle('hidden', !isAdmin);
+      });
+
+      if (IS_EDITOR_HOST) {
+        const toggleBtn = document.getElementById('btnAdminToggle');
+        const toggleLabel = document.getElementById('adminToggleLabel');
+        toggleBtn.classList.remove('hidden');
+        if (isAdmin) {
+          toggleBtn.className = 'editor-only inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-black transition border bg-[#ea580c] text-white border-orange-400';
+          toggleLabel.textContent = '編集中';
+        } else {
+          toggleBtn.className = 'editor-only inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold transition border bg-[#1b365d] text-slate-200 border-slate-600/60 hover:bg-[#25477a]';
+          toggleLabel.textContent = '編集';
+        }
+      }
+      updatePublishStatus();
+
+      if (!document.getElementById('detailModal').classList.contains('hidden') && activeSkillId) {
+        openSkillDetail(activeSkillId, activeVideoIndex);
+      }
+    }
+
+    function setEditMode(on) {
+      isAdmin = IS_EDITOR_HOST && on;
+      sessionStorage.setItem(SESSION_KEY_EDIT, on ? '1' : '0');
+      applyAdminUI();
+    }
+
+    // =========================================================
+    // 一覧リスト描画
+    // =========================================================
+    function renderAll() {
+      updateTabCounts();
+      updateFilterButtons();
+
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = skills.filter(s => {
+        if (currentCategory !== 'all' && s.category !== currentCategory) return false;
+        if (currentLevel !== 'all' && String(s.level) !== String(currentLevel)) return false;
+        if (onlyHasVideo && (!s.videos || s.videos.length === 0)) return false;
+        if (q) {
+          const fields = [s.name, s.alias, s.summary, s.points, s.drills].join(' ');
+          const hay = (plainKanji(fields) + ' ' + plainYomi(fields) + ' ' + RT(fields)).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('resultSummary').innerHTML = R(t('resultCount', { n: filtered.length }));
+      const masteredCount = skills.filter(s => masteredIds.has(s.id)).length;
+      document.getElementById('masteredSummary').innerHTML = R(t('masteredCount', { a: masteredCount, b: skills.length }));
+
+      const listEl = document.getElementById('skillList');
+      const emptyEl = document.getElementById('emptyState');
+
+      if (filtered.length === 0) {
+        listEl.classList.add('hidden');
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      listEl.classList.remove('hidden');
+
+      listEl.innerHTML = filtered.map(skill => {
+        const meta = getCategoryMeta(skill.category);
+        const videoCount = Array.isArray(skill.videos) ? skill.videos.length : 0;
+        const isMastered = masteredIds.has(skill.id);
+        const stars = getLevelStars(skill.level);
+        const isSuper = Number(skill.level) === 4;
+
+        return `
+          <button type="button" data-skill-id="${escapeHtml(skill.id)}"
+            class="skill-row w-full text-left px-3.5 py-2.5 hover:bg-slate-50 active:bg-slate-100 transition flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-[11px] font-black border ${
+                isMastered
+                  ? 'bg-emerald-500 border-emerald-500 text-white'
+                  : 'bg-slate-50 border-slate-300 text-transparent'
+              }">✓</span>
+
+              <span class="px-2 py-0.5 rounded text-[11px] font-black border shrink-0 rb-line ${meta.badgeClass}">
+                ${R(meta.label)}
+              </span>
+
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-bold text-slate-900 rb-line">${R(skill.name)}</div>
+                <div class="flex items-center gap-2 text-[11px] text-slate-400">
+                  <span class="${isSuper ? 'text-[#ea580c]' : 'text-amber-500'} font-bold tracking-tighter">${stars}</span>
+                  ${skill.alias ? `<span class="truncate">${escapeHtml(plainKanji(skill.alias))}</span>` : ''}
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              ${
+                videoCount > 0
+                  ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-orange-50 text-[#ea580c] border border-orange-200 text-[11px] font-bold">
+                      <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                      <span>${R(t('videoCount', { n: videoCount }))}</span>
+                    </span>`
+                  : `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-400 text-[10px] font-medium rb-line">
+                      ${R(T.noVideo)}
+                    </span>`
+              }
+              <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path d="M9 18l6-6-6-6"></path>
+              </svg>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.skill-row').forEach(row => {
+        row.addEventListener('click', () => openSkillDetail(row.dataset.skillId, 0));
+      });
+    }
+
+    function updateTabCounts() {
+      const counts = {
+        all: skills.length,
+        mat: skills.filter(s => s.category === 'mat').length,
+        vault: skills.filter(s => s.category === 'vault').length,
+        bar: skills.filter(s => s.category === 'bar').length
+      };
+
+      document.querySelectorAll('.cat-tab').forEach(btn => {
+        const cat = btn.dataset.cat;
+        const badge = btn.querySelector('.count-badge');
+        if (badge) badge.textContent = counts[cat] ?? 0;
+
+        if (cat === currentCategory) {
+          btn.className = 'cat-tab py-1.5 px-2 rounded-lg text-xs font-black flex items-center justify-center gap-1 transition bg-[#ea580c] text-white shadow-sm';
+          if (badge) badge.className = 'count-badge text-[10px] px-1.5 rounded-full bg-white/20 text-white';
+        } else {
+          btn.className = 'cat-tab py-1.5 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1 transition bg-[#0f2342] text-slate-300 hover:text-white';
+          if (badge) badge.className = 'count-badge text-[10px] px-1.5 rounded-full bg-slate-800 text-slate-400';
+        }
+      });
+    }
+
+    function updateFilterButtons() {
+      document.querySelectorAll('.lvl-btn').forEach(btn => {
+        if (btn.dataset.level === String(currentLevel)) {
+          btn.className = 'lvl-btn px-2.5 py-1 rounded-md text-[11px] font-black transition bg-[#0f2342] text-white';
+        } else {
+          btn.className = 'lvl-btn px-2.5 py-1 rounded-md text-[11px] font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200';
+        }
+      });
+    }
+
+    // =========================================================
+    // 詳細モーダル（説明＆動画プレイヤー）
+    // =========================================================
+    function openSkillDetail(skillId, videoIdx = 0) {
+      const skill = skills.find(s => s.id === skillId);
+      if (!skill) return;
+
+      activeSkillId = skill.id;
+      const videos = Array.isArray(skill.videos) ? skill.videos : [];
+      activeVideoIndex = videos.length > 0 ? Math.min(videoIdx, videos.length - 1) : 0;
+
+      const meta = getCategoryMeta(skill.category);
+      const badgeEl = document.getElementById('detailCatBadge');
+      badgeEl.innerHTML = R(meta.label);
+      badgeEl.className = `px-2 py-0.5 rounded text-[11px] font-black shrink-0 border rb-line ${meta.badgeClass}`;
+
+      document.getElementById('detailTitle').innerHTML = R(skill.name);
+      const lvlBadge = document.getElementById('detailLevelBadge');
+      lvlBadge.textContent = Number(skill.level) === 4 ? `★★★★ ${RT(T.superLabel)}` : getLevelStars(skill.level);
+      lvlBadge.className = Number(skill.level) === 4
+        ? 'text-[11px] text-orange-300 font-black shrink-0'
+        : 'text-[11px] text-amber-300 font-bold shrink-0';
+
+      document.getElementById('detailAlias').innerHTML = skill.alias ? R(skill.alias) : R(meta.label + T.categorySuffix);
+
+      document.getElementById('detailMasteredCheck').checked = masteredIds.has(skill.id);
+
+      document.getElementById('detailSummary').innerHTML = R(skill.summary || T.emptyField);
+      document.getElementById('detailPoints').innerHTML = R(skill.points || T.emptyField);
+      document.getElementById('detailDrills').innerHTML = R(skill.drills || T.emptyField);
+      document.getElementById('detailMistakes').innerHTML = R(skill.mistakes || T.emptyField);
+
+      renderVideoStage(skill, activeVideoIndex);
+      renderVideoTabs(skill, activeVideoIndex);
+
+      document.getElementById('adminVideoAddBox')?.classList.toggle('hidden', !isAdmin);
+      document.getElementById('detailAdminFooter')?.classList.toggle('hidden', !isAdmin);
+
+      document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    function renderVideoStage(skill, idx) {
+      const stage = document.getElementById('videoStage');
+      const directControls = document.getElementById('directVideoControls');
+      directControls.classList.add('hidden');
+
+      const videos = Array.isArray(skill.videos) ? skill.videos : [];
+      if (videos.length === 0) {
+        stage.innerHTML = `
+          <div class="text-center px-6 py-4 text-slate-300 space-y-1.5">
+            <svg class="w-9 h-9 mx-auto text-slate-500" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+              <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+              <polygon points="10 9 15 12 10 15 10 9" fill="currentColor"></polygon>
+            </svg>
+            <p class="text-xs sm:text-sm font-bold text-slate-200 rb-line">${R(T.noVideoTitle)}</p>
+            <p class="text-[11px] text-slate-400 rb-line">
+              ${isAdmin ? '下の「動画URLを追加」からYouTubeまたは動画直リンクを登録できます。' : R(T.noVideoBody)}
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      const currentVid = videos[idx];
+      const parsed = parseVideoSource(currentVid.url);
+
+      if (parsed.type === 'youtube') {
+        stage.innerHTML = `
+          <iframe class="w-full h-full border-0"
+            src="${escapeHtml(parsed.embedUrl)}"
+            title="${escapeHtml(RT(currentVid.label || skill.name))}"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen></iframe>
+        `;
+      } else if (parsed.type === 'direct') {
+        stage.innerHTML = `
+          <video id="directVideoPlayer" class="w-full h-full object-contain bg-black" controls playsinline preload="metadata" src="${escapeHtml(parsed.src)}"></video>
+        `;
+        directControls.classList.remove('hidden');
+        resetPlaybackRateButtons();
+      } else if (parsed.type === 'external') {
+        stage.innerHTML = `
+          <div class="text-center px-6 space-y-2.5">
+            <p class="text-xs text-slate-300 rb-line">${R(T.externalNote)}</p>
+            <a href="${escapeHtml(parsed.src)}" target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#ea580c] text-white text-xs font-black">
+              <span class="rb-line">${R(T.openExternal)}</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"></path>
+              </svg>
+            </a>
+          </div>
+        `;
+      } else {
+        stage.innerHTML = `<p class="text-xs text-rose-300 font-bold rb-line">${R(T.invalidVideo)}</p>`;
+      }
+    }
+
+    function renderVideoTabs(skill, activeIdx) {
+      const container = document.getElementById('videoTabsRow');
+      const videos = Array.isArray(skill.videos) ? skill.videos : [];
+
+      if (videos.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+
+      container.innerHTML = videos.map((v, idx) => {
+        const isCurrent = idx === activeIdx;
+        const label = v.label || t('videoN', { n: idx + 1 });
+        return `
+          <div class="inline-flex items-center rounded-lg border overflow-hidden ${
+            isCurrent ? 'bg-[#0f2342] text-white border-[#0f2342]' : 'bg-slate-100 text-slate-700 border-slate-200'
+          }">
+            <button type="button" data-vid-idx="${idx}" class="vid-switch-btn px-2.5 py-1 text-xs font-bold flex items-center gap-1">
+              <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              <span class="rb-line">${R(label)}</span>
+            </button>
+            ${
+              isAdmin
+                ? `<button type="button" data-del-vid-idx="${idx}" class="vid-del-btn px-1.5 py-1 text-[11px] hover:bg-rose-600 hover:text-white transition border-l ${
+                    isCurrent ? 'border-slate-700 text-slate-300' : 'border-slate-200 text-slate-400'
+                  }" title="このURLを削除">✕</button>`
+                : ''
+            }
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.vid-switch-btn').forEach(btn => {
+        btn.addEventListener('click', () => openSkillDetail(skill.id, Number(btn.dataset.vidIdx)));
+      });
+
+      if (isAdmin) {
+        container.querySelectorAll('.vid-del-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const delIdx = Number(btn.dataset.delVidIdx);
+            if (!confirm('この動画URLを削除しますか？')) return;
+            skill.videos.splice(delIdx, 1);
+            saveSkills();
+            renderAll();
+            openSkillDetail(skill.id, 0);
+          });
+        });
+      }
+    }
+
+    function resetPlaybackRateButtons() {
+      document.querySelectorAll('.rate-btn').forEach(btn => {
+        btn.className = btn.dataset.rate === '1'
+          ? 'rate-btn px-2 py-0.5 rounded bg-[#0f2342] text-white font-bold'
+          : 'rate-btn px-2 py-0.5 rounded bg-white border border-slate-300 font-bold text-slate-700';
+      });
+    }
+
+    function closeSkillDetail() {
+      document.getElementById('videoStage').innerHTML = '';
+      document.getElementById('detailModal').classList.add('hidden');
+      activeSkillId = null;
+    }
+
+    // =========================================================
+    // 編集モード：新規追加・編集フォーム
+    // =========================================================
+    function openSkillFormModal(skill = null) {
+      if (!isAdmin) return;
+
+      document.getElementById('formModalTitle').textContent = skill ? '技の内容を編集' : '新しい技を追加';
+      document.getElementById('formSkillId').value = skill ? skill.id : '';
+      document.getElementById('formCategory').value = skill ? skill.category : (currentCategory !== 'all' ? currentCategory : 'mat');
+      document.getElementById('formLevel').value = skill ? String(skill.level) : '1';
+      document.getElementById('formName').value = skill ? skill.name : '';
+      document.getElementById('formAlias').value = skill ? (skill.alias || '') : '';
+      document.getElementById('formSummary').value = skill ? (skill.summary || '') : '';
+      document.getElementById('formPoints').value = skill ? (skill.points || '') : '';
+      document.getElementById('formDrills').value = skill ? (skill.drills || '') : '';
+      document.getElementById('formMistakes').value = skill ? (skill.mistakes || '') : '';
+
+      const rowsContainer = document.getElementById('formVideoRows');
+      rowsContainer.innerHTML = '';
+      const existingVideos = skill && Array.isArray(skill.videos) && skill.videos.length > 0
+        ? skill.videos
+        : [{ label: 'お手本動画{どうが}', url: '' }];
+      existingVideos.forEach(v => addFormVideoRow(v.label, v.url));
+
+      updateFuriWarning();
+      document.getElementById('formModal').classList.remove('hidden');
+    }
+
+    function addFormVideoRow(label = '', url = '') {
+      const rowsContainer = document.getElementById('formVideoRows');
+      const row = document.createElement('div');
+      row.className = 'grid grid-cols-12 gap-1.5 items-center form-video-row';
+      row.innerHTML = `
+        <input type="text" value="${escapeHtml(label)}" placeholder="ラベル（例：お手本）"
+          class="vid-label-input col-span-4 px-2 py-1.5 bg-white border border-slate-300 rounded-lg text-xs" />
+        <input type="url" value="${escapeHtml(url)}" placeholder="https://youtu.be/... または .mp4"
+          class="vid-url-input col-span-7 px-2 py-1.5 bg-white border border-slate-300 rounded-lg text-xs" />
+        <button type="button" class="btn-remove-row col-span-1 text-slate-400 hover:text-rose-600 font-bold text-center py-1">✕</button>
+      `;
+      row.querySelector('.btn-remove-row').addEventListener('click', () => row.remove());
+      rowsContainer.appendChild(row);
+    }
+
+    function updateFuriWarning() {
+      const box = document.getElementById('furiWarn');
+      if (!box) return;
+      const all = [...document.querySelectorAll('#skillForm .furi-check')].map(el => el.value).join('\n');
+      const missing = findMissingReadings(all);
+      if (missing.length === 0) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.innerHTML = `<b>ふりがな未設定の漢字：</b>${escapeHtml(missing.join(' '))}<br>
+        このままだと、1・2年生にもこの漢字がそのまま表示されます。漢字のすぐ後ろに {よみ} を付けてください。`;
+      box.classList.remove('hidden');
+    }
+
+    async function saveDataFile() {
+      const content = buildDataFile();
+      try {
+        if (window.showSaveFilePicker) {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: 'skills-data.js',
+            types: [{ description: 'JavaScript', accept: { 'text/javascript': ['.js'] } }]
+          });
+          const writable = await handle.createWritable();
+          await writable.write(content);
+          await writable.close();
+        } else {
+          const blob = new Blob([content], { type: 'text/javascript' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'skills-data.js';
+          a.click();
+          URL.revokeObjectURL(url);
+        }
+        publishedJson = JSON.stringify(skills);
+        updatePublishStatus();
+        alert('skills-data.js を保存しました。\n公開サーバーにアップロード（上書き）すると、サイトに反映されます。');
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        alert('保存できませんでした：' + (err && err.message ? err.message : err));
+      }
+    }
+
+    // =========================================================
+    // イベントリスナー登録
+    // =========================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      // 公開サイトでは編集用の画面部品をまるごと取り除く
+      if (!IS_EDITOR_HOST) {
+        document.querySelectorAll('.admin-only, .editor-only').forEach(el => el.remove());
+      }
+      if (!PUBLISHED_OK) document.getElementById('dataError').classList.remove('hidden');
+
+      // 学年えらび
+      document.querySelectorAll('.grade-choice').forEach(btn => {
+        btn.addEventListener('click', () => setGradeBand(btn.dataset.grade));
+      });
+      document.getElementById('btnGrade').addEventListener('click', openGradeModal);
+
+      // 種目タブ
+      document.querySelectorAll('.cat-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentCategory = btn.dataset.cat;
+          renderAll();
+        });
+      });
+
+      // 難易度フィルター
+      document.querySelectorAll('.lvl-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentLevel = btn.dataset.level;
+          renderAll();
+        });
+      });
+
+      document.getElementById('filterHasVideo').addEventListener('change', e => {
+        onlyHasVideo = e.target.checked;
+        renderAll();
+      });
+
+      // 検索
+      const searchInput = document.getElementById('searchInput');
+      const btnClearSearch = document.getElementById('btnClearSearch');
+      searchInput.addEventListener('input', () => {
+        searchQuery = searchInput.value;
+        btnClearSearch.classList.toggle('hidden', !searchQuery);
+        renderAll();
+      });
+      btnClearSearch.addEventListener('click', () => {
+        searchQuery = '';
+        searchInput.value = '';
+        btnClearSearch.classList.add('hidden');
+        renderAll();
+      });
+
+      document.getElementById('btnResetFilters').addEventListener('click', () => {
+        currentCategory = 'all';
+        currentLevel = 'all';
+        searchQuery = '';
+        onlyHasVideo = false;
+        searchInput.value = '';
+        btnClearSearch.classList.add('hidden');
+        document.getElementById('filterHasVideo').checked = false;
+        renderAll();
+      });
+
+      // 詳細モーダル
+      document.getElementById('btnCloseDetail').addEventListener('click', closeSkillDetail);
+      document.getElementById('detailModal').addEventListener('click', e => {
+        if (e.target.id === 'detailModal') closeSkillDetail();
+      });
+
+      // できた！チェック（各自の端末に保存）
+      document.getElementById('detailMasteredCheck').addEventListener('change', e => {
+        if (!activeSkillId) return;
+        if (e.target.checked) masteredIds.add(activeSkillId);
+        else masteredIds.delete(activeSkillId);
+        saveMastered();
+        renderAll();
+      });
+
+      // 直リンク動画のスロー再生
+      document.querySelectorAll('.rate-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const video = document.getElementById('directVideoPlayer');
+          if (!video) return;
+          video.playbackRate = Number(btn.dataset.rate) || 1;
+          document.querySelectorAll('.rate-btn').forEach(b => {
+            b.className = b === btn
+              ? 'rate-btn px-2 py-0.5 rounded bg-[#0f2342] text-white font-bold'
+              : 'rate-btn px-2 py-0.5 rounded bg-white border border-slate-300 font-bold text-slate-700';
+          });
+        });
+      });
+
+      // ---------- ここから下は管理人のPCで開いたときだけ ----------
+      if (IS_EDITOR_HOST) {
+        document.getElementById('btnAddVideoUrl').addEventListener('click', () => {
+          if (!isAdmin || !activeSkillId) return;
+          const skill = skills.find(s => s.id === activeSkillId);
+          if (!skill) return;
+
+          const urlInput = document.getElementById('newVideoUrl');
+          const labelInput = document.getElementById('newVideoLabel');
+          const url = urlInput.value.trim();
+          if (!url) {
+            alert('動画のURLを入力してください。');
+            return;
+          }
+          if (parseVideoSource(url).type === 'invalid') {
+            alert('有効なURL（https://...）を入力してください。');
+            return;
+          }
+          if (!Array.isArray(skill.videos)) skill.videos = [];
+          skill.videos.push({
+            label: labelInput.value.trim() || `動画{どうが} ${skill.videos.length + 1}`,
+            url
+          });
+          saveSkills();
+          urlInput.value = '';
+          labelInput.value = '';
+          renderAll();
+          openSkillDetail(skill.id, skill.videos.length - 1);
+        });
+
+        document.getElementById('btnEditSkill').addEventListener('click', () => {
+          if (!isAdmin || !activeSkillId) return;
+          const skill = skills.find(s => s.id === activeSkillId);
+          if (!skill) return;
+          closeSkillDetail();
+          openSkillFormModal(skill);
+        });
+
+        document.getElementById('btnDeleteSkill').addEventListener('click', () => {
+          if (!isAdmin || !activeSkillId) return;
+          const skill = skills.find(s => s.id === activeSkillId);
+          if (!skill) return;
+          if (!confirm(`「${plainKanji(skill.name)}」を削除しますか？`)) return;
+          skills = skills.filter(s => s.id !== skill.id);
+          saveSkills();
+          closeSkillDetail();
+          renderAll();
+        });
+
+        document.getElementById('btnOpenAddModal').addEventListener('click', () => openSkillFormModal(null));
+        document.getElementById('btnAddFormVideoRow').addEventListener('click', () => addFormVideoRow('', ''));
+        document.getElementById('btnCloseForm').addEventListener('click', () => document.getElementById('formModal').classList.add('hidden'));
+        document.getElementById('btnCancelForm').addEventListener('click', () => document.getElementById('formModal').classList.add('hidden'));
+        document.querySelectorAll('#skillForm .furi-check').forEach(el => el.addEventListener('input', updateFuriWarning));
+
+        document.getElementById('skillForm').addEventListener('submit', e => {
+          e.preventDefault();
+          if (!isAdmin) return;
+
+          const id = document.getElementById('formSkillId').value;
+          const data = {
+            category: document.getElementById('formCategory').value,
+            level: Number(document.getElementById('formLevel').value) || 1,
+            name: document.getElementById('formName').value.trim(),
+            alias: document.getElementById('formAlias').value.trim(),
+            summary: document.getElementById('formSummary').value.trim(),
+            points: document.getElementById('formPoints').value.trim(),
+            drills: document.getElementById('formDrills').value.trim(),
+            mistakes: document.getElementById('formMistakes').value.trim(),
+            videos: []
+          };
+
+          document.querySelectorAll('#formVideoRows .form-video-row').forEach((row, idx) => {
+            const vLabel = row.querySelector('.vid-label-input').value.trim();
+            const vUrl = row.querySelector('.vid-url-input').value.trim();
+            if (vUrl && parseVideoSource(vUrl).type !== 'invalid') {
+              data.videos.push({ label: vLabel || `動画{どうが} ${idx + 1}`, url: vUrl });
+            }
+          });
+
+          if (id) {
+            const target = skills.find(s => s.id === id);
+            if (target) Object.assign(target, data);
+          } else {
+            skills.unshift({ id: 'custom-' + Date.now(), ...data });
+          }
+
+          saveSkills();
+          document.getElementById('formModal').classList.add('hidden');
+          renderAll();
+        });
+
+        // 編集モード切替（パスワードなし：このPCで開いたときだけ使える）
+        document.getElementById('btnAdminToggle').addEventListener('click', () => setEditMode(!isAdmin));
+        document.getElementById('btnQuickLock').addEventListener('click', () => setEditMode(false));
+
+        // 管理メニュー
+        document.getElementById('btnAdminMenu').addEventListener('click', () => {
+          if (!isAdmin) return;
+          updatePublishStatus();
+          document.getElementById('adminToolsModal').classList.remove('hidden');
+        });
+        document.getElementById('btnCloseAdminTools').addEventListener('click', () => {
+          document.getElementById('adminToolsModal').classList.add('hidden');
+        });
+        document.getElementById('btnLockFromMenu').addEventListener('click', () => {
+          document.getElementById('adminToolsModal').classList.add('hidden');
+          setEditMode(false);
+        });
+
+        document.getElementById('btnPublishFile').addEventListener('click', saveDataFile);
+
+        document.getElementById('btnExportJson').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(skills, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `gymnastics_skills_${new Date().toISOString().slice(0, 10)}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+        });
+
+        document.getElementById('inputImportJson').addEventListener('change', e => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = ev => {
+            try {
+              let text = String(ev.target.result);
+              // skills-data.js 形式にも対応（最初の [ から最後の ] まで）
+              if (!text.trim().startsWith('[')) {
+                text = text.slice(text.indexOf('['), text.lastIndexOf(']') + 1);
+              }
+              const imported = JSON.parse(text);
+              if (!Array.isArray(imported)) throw new Error('Invalid format');
+              skills = imported;
+              saveSkills();
+              renderAll();
+              document.getElementById('adminToolsModal').classList.add('hidden');
+              alert(`${imported.length}件の技データを読み込みました。`);
+            } catch (err) {
+              alert('ファイルの形式が正しくありません。');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        document.getElementById('btnResetDefaultData').addEventListener('click', () => {
+          if (!confirm('このPCの下書きを捨てて、公開版（skills-data.js）の内容に戻しますか？')) return;
+          skills = clone(PUBLISHED);
+          localStorage.removeItem(STORAGE_KEY_DRAFT);
+          publishedJson = JSON.stringify(PUBLISHED);
+          updatePublishStatus();
+          renderAll();
+          document.getElementById('adminToolsModal').classList.add('hidden');
+        });
+      }
+
+      // 初期描画
+      applyTexts();
+      applyAdminUI();
+      renderAll();
+      if (!gradeBand) openGradeModal();
+    });
+  </script>
+</body>
+</html>
