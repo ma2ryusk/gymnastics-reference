@@ -407,6 +407,19 @@
               class="furi-check w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-lg" />
           </div>
           <div>
+            <label class="block font-bold text-slate-700 mb-1">系統</label>
+            <input id="formGroup" type="text" list="groupOptions" placeholder="例：回転系{かいてんけい}"
+              class="furi-check w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-lg" />
+            <datalist id="groupOptions">
+              <option value="回転系{かいてんけい}"></option>
+              <option value="倒立回転系{とうりつかいてんけい}"></option>
+              <option value="静止技{せいしわざ}"></option>
+              <option value="切{き}り返{かえ}し系{けい}"></option>
+              <option value="上{あ}がり技{わざ}"></option>
+              <option value="降{お}り技{わざ}"></option>
+            </datalist>
+          </div>
+          <div>
             <label class="block font-bold text-slate-700 mb-1">別名・英語表記</label>
             <input id="formAlias" type="text" placeholder="例：Pike Backward Roll"
               class="furi-check w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-lg" />
@@ -910,12 +923,17 @@
         if (currentLevel !== 'all' && String(s.level) !== String(currentLevel)) return false;
         if (onlyHasVideo && (!s.videos || s.videos.length === 0)) return false;
         if (q) {
-          const fields = [s.name, s.alias, s.summary, s.points, s.drills].join(' ');
+          const fields = [s.name, s.alias, s.group, s.summary, s.points, s.drills].join(' ');
           const hay = (plainKanji(fields) + ' ' + plainYomi(fields) + ' ' + RT(fields)).toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       });
+      // 種目 → レベル の順に表示
+      const CAT_ORDER = { mat: 0, vault: 1, bar: 2 };
+      filtered.sort((a, b) =>
+        ((CAT_ORDER[a.category] ?? 9) - (CAT_ORDER[b.category] ?? 9)) ||
+        (normalizeLevel(a.level) - normalizeLevel(b.level)));
 
       document.getElementById('resultSummary').innerHTML = R(t('resultCount', { n: filtered.length }));
       const masteredCount = skills.filter(s => masteredIds.has(s.id)).length;
@@ -959,6 +977,7 @@
                 <div class="text-sm font-bold text-slate-900 rb-line">${R(skill.name)}</div>
                 <div class="flex items-center gap-2 text-[11px] text-slate-400">
                   <span class="${isSuper ? 'text-[#ea580c]' : 'text-amber-500'} font-bold tracking-tighter">${stars}${isKids ? ` <span class="text-yellow-600">${R(T.lv0)}</span>` : ''}</span>
+                  ${skill.group ? `<span class="px-1.5 rounded bg-slate-100 text-slate-500 font-bold shrink-0 rb-line">${R(skill.group)}</span>` : ''}
                   ${skill.alias ? `<span class="truncate">${escapeHtml(plainKanji(skill.alias))}</span>` : ''}
                 </div>
               </div>
@@ -1047,7 +1066,10 @@
         ? 'text-[11px] text-orange-300 font-black shrink-0'
         : 'text-[11px] text-amber-300 font-bold shrink-0';
 
-      document.getElementById('detailAlias').innerHTML = skill.alias ? R(skill.alias) : R(meta.label + T.categorySuffix);
+      const aliasParts = [skill.group, skill.alias].filter(Boolean);
+      document.getElementById('detailAlias').innerHTML = aliasParts.length
+        ? aliasParts.map(p => R(p)).join(' ・ ')
+        : R(meta.label + T.categorySuffix);
 
       document.getElementById('detailMasteredCheck').checked = masteredIds.has(skill.id);
 
@@ -1197,6 +1219,7 @@
       document.getElementById('formLevel').value = skill ? String(normalizeLevel(skill.level)) : '1';
       document.getElementById('formName').value = skill ? skill.name : '';
       document.getElementById('formAlias').value = skill ? (skill.alias || '') : '';
+      document.getElementById('formGroup').value = skill ? (skill.group || '') : '';
       document.getElementById('formSummary').value = skill ? (skill.summary || '') : '';
       document.getElementById('formPoints').value = skill ? (skill.points || '') : '';
       document.getElementById('formDrills').value = skill ? (skill.drills || '') : '';
@@ -1428,6 +1451,7 @@
             level: normalizeLevel(document.getElementById('formLevel').value),
             name: document.getElementById('formName').value.trim(),
             alias: document.getElementById('formAlias').value.trim(),
+            group: document.getElementById('formGroup').value.trim(),
             summary: document.getElementById('formSummary').value.trim(),
             points: document.getElementById('formPoints').value.trim(),
             drills: document.getElementById('formDrills').value.trim(),
