@@ -48,6 +48,16 @@
     }
     .rb-text { line-height: 2.05; }
     .rb-line { line-height: 1.9; padding-top: 0.1em; }
+    /* スマホでもタイトルが途中で切れないよう、空白や「、」で折り返す */
+    .head-wrap { word-break: keep-all; overflow-wrap: anywhere; }
+    h1.head-wrap, p.head-wrap { line-height: 1.7; }
+    /* 種目タブは文字の長さに合わせた幅にして、1行に収める */
+    #categoryTabs { display: flex; gap: 0.25rem; padding-left: 0.5rem; padding-right: 0.5rem; }
+    #categoryTabs .cat-tab { flex: 1 1 auto; white-space: nowrap; padding-left: 0.25rem; padding-right: 0.25rem; }
+    @media (max-width: 359px) {
+      #categoryTabs .cat-tab { font-size: 11px; gap: 0.125rem; padding-left: 0.125rem; padding-right: 0.125rem; }
+      #categoryTabs .count-badge { padding-left: 0.25rem; padding-right: 0.25rem; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -60,8 +70,8 @@
           GYM<br />REF
         </div>
         <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-black tracking-tight rb-line whitespace-nowrap overflow-hidden text-ellipsis" data-t="appTitle"></h1>
-          <p class="text-[11px] text-slate-300 rb-line whitespace-nowrap overflow-hidden text-ellipsis" data-t="appSubtitle"></p>
+          <h1 class="text-sm sm:text-base font-black tracking-tight rb-line head-wrap" data-t="appTitle"></h1>
+          <p class="text-[11px] text-slate-300 rb-line head-wrap" data-t="appSubtitle"></p>
         </div>
       </div>
 
